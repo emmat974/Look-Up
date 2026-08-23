@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#05070d" />
+    <meta
+      name="description"
+      content="Look Up transforme votre position, la météo et les éphémérides en un guide d'observation du ciel, directement dans votre navigateur."
+    />
+    <meta property="og:title" content="Look Up — Explorez le ciel au-dessus de vous" />
+    <meta
+      property="og:description"
+      content="Planètes, Lune, étoiles, météo et meilleurs créneaux d'observation. Ici. Maintenant."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="./assets/images/og.png" />
+    <meta property="og:image:width" content="1672" />
+    <meta property="og:image:height" content="941" />
+    <meta property="og:image:alt" content="Look Up — Explorez le ciel au-dessus de vous, devant un croissant de Lune" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Look Up — Explorez le ciel au-dessus de vous" />
+    <meta name="twitter:description" content="Planètes, Lune, étoiles, météo et meilleurs créneaux d’observation. Ici. Maintenant." />
+    <meta name="twitter:image" content="./assets/images/og.png" />
+    <title>Look Up — Le ciel, ici et maintenant</title>
+    <link rel="icon" href="data:," />
+
+    <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/maplibre-gl@5.12.0/dist/maplibre-gl.css"
+    />
+    <link rel="stylesheet" href="./css/reset.css" />
+    <link rel="stylesheet" href="./css/variables.css" />
+    <link rel="stylesheet" href="./css/layout.css" />
+    <link rel="stylesheet" href="./css/components.css" />
+    <link rel="stylesheet" href="./css/responsive.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Aller au contenu</a>
+
+    <div class="page-stars page-stars--far" aria-hidden="true"></div>
+    <div class="page-stars page-stars--near" aria-hidden="true"></div>
+    <div class="aurora aurora--one" aria-hidden="true"></div>
+    <div class="aurora aurora--two" aria-hidden="true"></div>
+
+    <header class="site-header" id="top">
+      <a class="brand" href="#top" aria-label="Look Up, accueil">
+        <span class="brand-mark" aria-hidden="true"><span></span></span>
+        <span class="brand-wordmark"><strong>LOOK UP</strong><small>AT THE SKY</small></span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Navigation principale">
+        <a href="#sky">Le ciel</a>
+        <a href="#tonight">Ce soir</a>
+        <a href="#moon-forecast">La Lune</a>
+        <a href="#milky-way">Voie lactée</a>
+      </nav>
+
+      <div class="header-command-center">
+        <button class="location-pill" id="header-location-button" type="button" aria-haspopup="dialog" aria-controls="location-dialog" title="Changer le lieu d’observation">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span><small>Lieu</small><strong id="location-pill-text">Aperçu · La Réunion</strong></span>
+        </button>
+        <div class="header-moment-controls">
+          <button class="header-step-button" id="header-prev-day" type="button" aria-label="Jour précédent">←</button>
+          <button class="moment-pill" id="header-moment-button" type="button" aria-haspopup="dialog" aria-controls="moment-dialog" title="Choisir la date et l’heure">
+            <small>Date</small><strong><span id="header-moment-text">Aujourd’hui</span><em id="header-mobile-time">· —</em></strong>
+          </button>
+          <button class="header-step-button" id="header-next-day" type="button" aria-label="Jour suivant">→</button>
+        </div>
+        <label class="header-time-control" for="header-time-input">
+          <span>Heure</span>
+          <input id="header-time-input" type="time" step="60" aria-label="Heure locale d’observation" />
+        </label>
+        <button class="header-now-button" id="header-now-button" type="button" hidden>Retour au présent</button>
+        <span class="header-time-travel-badge" id="header-time-travel-badge" hidden><i></i> Voyage temporel</span>
+      </div>
+
+      <div class="header-actions" role="group" aria-label="Outils principaux">
+        <button class="header-tool-button" id="header-map-button" type="button" aria-haspopup="dialog" aria-controls="location-dialog">
+          <span aria-hidden="true">⌖</span><strong>Carte</strong>
+        </button>
+        <button class="header-tool-button header-tool-button--accent" id="header-ar-button" type="button" aria-haspopup="dialog" aria-controls="ar-dialog">
+          <span aria-hidden="true">◉</span><strong>AR</strong>
+        </button>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy reveal">
+          <p class="eyebrow"><span class="eyebrow-dot"></span> Votre observatoire personnel</p>
+          <h1 id="hero-title">Explorez le ciel<br /><em>au-dessus de vous.</em></h1>
+          <p class="hero-lead">
+            Étoiles. Planètes. Météo. Obscurité.<br />Ici. <span id="hero-time-word">Maintenant.</span>
+          </p>
+          <p class="hero-observation-context">
+            <span>Observer depuis <strong id="hero-observation-location">Saint-Denis · La Réunion</strong></span>
+            <span>le <strong id="hero-observation-moment">moment présent</strong></span>
+            <em id="hero-time-travel" hidden>Voyage temporel</em>
+          </p>
+          <div class="mission-summary" aria-label="Résumé de l’observation">
+            <button type="button" id="summary-where-button" aria-haspopup="dialog" aria-controls="location-dialog">
+              <span>Où</span><strong id="summary-where">Saint-Denis · La Réunion</strong><small>Changer le lieu</small>
+            </button>
+            <button type="button" id="summary-when-button" aria-haspopup="dialog" aria-controls="moment-dialog">
+              <span>Quand</span><strong id="summary-when">Maintenant</strong><small id="summary-timezone">Heure locale</small>
+            </button>
+            <div>
+              <span>Conditions</span><strong id="summary-conditions">Calcul en cours</strong><small id="summary-conditions-detail">Météo et ciel local</small>
+            </div>
+            <button type="button" id="summary-next-night-button" disabled>
+              <span id="summary-next-night-kicker">Prochaine bonne nuit</span><strong id="summary-next-night">Analyse en cours</strong><small id="summary-next-night-detail">Recherche sur 30 nuits</small>
+            </button>
+          </div>
+          <div class="hero-actions">
+            <button class="button button--primary button--large" id="hero-locate-button" type="button">
+              <span class="button-orbit" aria-hidden="true"></span>
+              Utiliser ma position
+            </button>
+            <button class="button button--ghost" id="hero-map-button" type="button" aria-haspopup="dialog" aria-controls="location-dialog">
+              Choisir sur la carte
+            </button>
+            <button class="button button--text" id="hero-search-button" type="button" aria-haspopup="dialog" aria-controls="location-dialog">
+              Rechercher un lieu <span aria-hidden="true">↗</span>
+            </button>
+          </div>
+          <p class="privacy-note">
+            <span class="privacy-lock" aria-hidden="true"></span>
+            Aucun compte ni suivi. Des caches temporaires accélèrent les services ; le lien partageable contient le lieu et le moment choisis.
+          </p>
+        </div>
+
+        <div class="hero-orbit reveal reveal--delay" aria-label="Aperçu astronomique décoratif">
+          <div class="orbit orbit--outer"><i></i></div>
+          <div class="orbit orbit--middle"><i></i></div>
+          <div class="orbit orbit--inner"><i></i></div>
+          <div class="hero-moon" id="hero-moon" aria-hidden="true">
+            <span></span>
+          </div>
+          <div class="hero-annotation hero-annotation--top">
+            <span class="annotation-rule"></span>
+            <p>NUIT SÉLECTIONNÉE</p>
+            <strong id="hero-best-time">Calcul en cours</strong>
+          </div>
+          <div class="hero-annotation hero-annotation--bottom">
+            <p>LUNE</p>
+            <strong id="hero-moon-phase">—</strong>
+            <span id="hero-moon-illumination">Illumination —</span>
+          </div>
+          <div class="hero-score-float">
+            <span id="hero-score-label">CONDITIONS</span>
+            <strong id="hero-score">—</strong><small>/100</small>
+          </div>
+        </div>
+
+        <a class="scroll-cue" href="#sky">
+          <span>Découvrir votre ciel</span><i aria-hidden="true"></i>
+        </a>
+      </section>
+
+      <section class="section section--sky" id="sky" aria-labelledby="sky-title">
+        <div class="section-heading reveal">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-dot"></span> Éphémérides du moment choisi</p>
+            <h2 id="sky-title">Le ciel <em id="sky-title-mode">maintenant</em></h2>
+          </div>
+          <div class="section-time">
+            <span id="display-date">—</span>
+            <strong id="display-time">—</strong>
+            <small id="display-timezone">Heure locale</small>
+          </div>
+        </div>
+
+        <div class="location-notice" id="location-notice" role="status">
+          <div>
+            <strong>Vous explorez un ciel d’aperçu.</strong>
+            <span>Utilisez votre position, choisissez un point sur la carte ou recherchez une ville.</span>
+          </div>
+          <button class="button button--small button--primary" id="notice-location-button" type="button" aria-haspopup="dialog" aria-controls="location-dialog">
+            Choisir mon lieu
+          </button>
+        </div>
+
+        <div class="sky-grid">
+          <article class="panel sky-panel reveal">
+            <div class="panel-topline">
+              <div>
+                <span class="panel-kicker">Dôme céleste</span>
+                <h3 id="sky-location-name">Saint-Denis · La Réunion</h3>
+              </div>
+              <div class="layer-controls" aria-label="Calques du ciel">
+                <label><input type="checkbox" id="toggle-stars" checked /><span>Étoiles</span></label>
+                <label><input type="checkbox" id="toggle-constellations" checked /><span>Constellations</span></label>
+                <label><input type="checkbox" id="toggle-labels" checked /><span>Noms</span></label>
+                <label><input type="checkbox" id="toggle-planets" checked /><span>Planètes</span></label>
+              </div>
+            </div>
+
+            <div class="sky-canvas-wrap">
+              <canvas
+                id="sky-canvas"
+                width="1100"
+                height="720"
+                aria-label="Carte interactive du ciel visible depuis votre position"
+              ></canvas>
+              <div class="canvas-vignette" aria-hidden="true"></div>
+              <div class="canvas-help">
+                <span>Glissez pour orienter</span>
+                <span>Molette pour zoomer</span>
+              </div>
+              <div class="canvas-loading" id="sky-loading">
+                <span></span>
+                <p>Alignement du ciel…</p>
+              </div>
+            </div>
+
+            <div class="time-controller" aria-label="Navigation dans le temps">
+              <button class="icon-button" id="time-prev" type="button" aria-label="Reculer de quinze minutes">←</button>
+              <button class="now-button" id="time-now" type="button">
+                <span></span> Retour au présent
+              </button>
+              <div class="range-wrap">
+                <div class="range-labels"><span>00:00</span><strong id="time-offset-label">—</strong><span>23:59</span></div>
+                <input id="time-range" type="range" min="0" max="1439" step="5" value="0" aria-label="Heure locale d’observation" />
+              </div>
+              <button class="icon-button" id="time-next" type="button" aria-label="Avancer de quinze minutes">→</button>
+            </div>
+          </article>
+
+          <aside class="conditions-column">
+            <article class="panel score-card reveal reveal--delay">
+              <div class="card-heading">
+                <div>
+                  <span class="panel-kicker" id="score-kicker">Observation score</span>
+                  <h3 id="score-label">En attente de la météo</h3>
+                </div>
+                <button class="info-button" id="score-info-button" type="button" aria-label="À propos du score" title="Indicateur d’aide, pas une mesure scientifique absolue">i</button>
+              </div>
+              <div class="score-main">
+                <div class="score-ring" id="score-ring" style="--score: 0">
+                  <div><strong id="score-value">—</strong><span>/100</span></div>
+                </div>
+                <div class="score-summary">
+                  <p id="score-summary">Localisez-vous pour croiser météo, Soleil et Lune.</p>
+                  <span id="score-confidence">Données astronomiques disponibles</span>
+                </div>
+              </div>
+              <div class="metric-grid" id="weather-metrics">
+                <div class="metric"><span>Nuages</span><strong id="metric-clouds">—</strong><i style="--metric: 0"></i></div>
+                <div class="metric"><span>Visibilité</span><strong id="metric-visibility">—</strong><i style="--metric: 0"></i></div>
+                <div class="metric"><span>Humidité</span><strong id="metric-humidity">—</strong><i style="--metric: 0"></i></div>
+                <div class="metric"><span>Précipitations</span><strong id="metric-rain">—</strong><i style="--metric: 0"></i></div>
+              </div>
+              <p class="data-status" id="weather-status">Connexion à Open-Meteo…</p>
+            </article>
+
+            <article class="panel moon-card reveal reveal--delay-2">
+              <div class="moon-visual" id="moon-visual" aria-label="Représentation de la phase de la Lune">
+                <div class="moon-disc"><span></span></div>
+                <div class="moon-glow"></div>
+              </div>
+              <div class="moon-copy">
+                <span class="panel-kicker">La Lune</span>
+                <h3 id="moon-phase-name">—</h3>
+                <p><strong id="moon-illumination">—</strong> illuminée · <span id="moon-impact">impact inconnu</span></p>
+                <div class="mini-stats">
+                  <span>Altitude <strong id="moon-altitude">—</strong></span>
+                  <span>Lever <strong id="moon-rise">—</strong></span>
+                  <span>Coucher <strong id="moon-set">—</strong></span>
+                </div>
+              </div>
+            </article>
+          </aside>
+        </div>
+      </section>
+
+      <section class="section" id="tonight" aria-labelledby="tonight-title">
+        <div class="section-heading reveal">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-dot"></span> Préparez votre nuit</p>
+            <h2 id="tonight-title">Votre meilleure fenêtre<br /><em>sous les étoiles.</em></h2>
+          </div>
+          <div class="best-window" id="best-window">
+            <span>Meilleur créneau</span>
+            <strong id="best-window-time">En cours d’analyse</strong>
+            <small id="best-window-detail">Selon l’obscurité et la météo</small>
+          </div>
+        </div>
+
+        <article class="panel night-timeline-card reveal">
+          <div class="timeline-header">
+            <div>
+            <span class="panel-kicker">Chronologie de la nuit sélectionnée</span>
+              <h3 id="night-date">Prochaine nuit</h3>
+            </div>
+            <div class="timeline-legend" aria-label="Légende">
+              <span><i class="legend-sunset"></i> Crépuscule</span>
+              <span><i class="legend-score"></i> Score</span>
+              <span><i class="legend-moon"></i> Lune</span>
+            </div>
+          </div>
+          <div class="night-chart" id="night-chart" role="img" aria-label="Évolution horaire du score d’observation">
+            <div class="night-chart-empty">Les prévisions de la nuit apparaîtront ici.</div>
+          </div>
+          <div class="event-strip" id="night-events">
+            <div><span class="event-symbol event-symbol--sunset"></span><small>Coucher du Soleil</small><strong>—</strong></div>
+            <div><span class="event-symbol event-symbol--twilight"></span><small>Fin du crépuscule</small><strong>—</strong></div>
+            <div><span class="event-symbol event-symbol--moonrise"></span><small>Lever de la Lune</small><strong>—</strong></div>
+            <div><span class="event-symbol event-symbol--moonset"></span><small>Coucher de la Lune</small><strong>—</strong></div>
+          </div>
+        </article>
+
+        <div class="tonight-grid">
+          <article class="panel visible-card reveal">
+            <div class="card-heading">
+              <div>
+              <span class="panel-kicker">Visible au moment choisi</span>
+                <h3>Les objets à ne pas manquer</h3>
+              </div>
+              <span class="count-badge" id="visible-count">0 objets</span>
+            </div>
+            <div class="object-list" id="visible-objects" aria-live="polite">
+              <div class="list-placeholder">Calcul des trajectoires…</div>
+            </div>
+          </article>
+
+          <article class="panel planet-table-card reveal reveal--delay">
+            <div class="card-heading">
+              <div>
+                <span class="panel-kicker">Positions précises</span>
+                <h3>Système solaire</h3>
+              </div>
+              <span class="live-badge"><i></i> Calcul local</span>
+            </div>
+            <div class="planet-table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Objet</th><th>Altitude</th><th>Azimut</th><th>Fenêtre</th><th>État</th></tr>
+                </thead>
+                <tbody id="planet-table-body"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section section--moon-forecast" id="moon-forecast" aria-labelledby="moon-forecast-title">
+        <div class="section-heading reveal">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-dot"></span> Cycle lunaire local</p>
+            <h2 id="moon-forecast-title">Planifiez avec<br /><em>la lumière de la Lune.</em></h2>
+          </div>
+          <div class="moon-milestones" aria-label="Prochaines phases majeures">
+            <span>Nouvelle Lune <strong id="next-new-moon">—</strong></span>
+            <span>Pleine Lune <strong id="next-full-moon">—</strong></span>
+            <span>Prochaine phase <strong id="next-important-phase">—</strong><small id="next-important-phase-detail">Calcul local</small></span>
+            <span class="moon-milestone--ideal">Période lunaire idéale <strong id="ideal-moon-period">—</strong><small id="ideal-moon-period-detail">Faible gêne lunaire</small></span>
+          </div>
+        </div>
+
+        <article class="panel moon-forecast-panel reveal">
+          <div class="moon-forecast-heading">
+            <div>
+              <span class="panel-kicker">Prévision sur 30 jours</span>
+              <h3>Choisissez une date pour préparer votre observation</h3>
+            </div>
+            <span class="live-badge"><i></i> Calcul astronomique local</span>
+          </div>
+          <div class="moon-day-strip" id="moon-day-strip" aria-label="Jours du cycle lunaire"></div>
+          <div class="moon-cycle-control">
+            <label for="moon-day-range">Jour sélectionné <strong id="moon-range-label">Date sélectionnée</strong></label>
+            <input id="moon-day-range" type="range" min="0" max="29" step="1" value="0" aria-label="Jour de la prévision lunaire" />
+          </div>
+          <div class="moon-day-detail" id="moon-day-detail">
+            <div class="forecast-moon-large" id="forecast-moon-large" aria-hidden="true"><span></span></div>
+            <div class="moon-detail-copy">
+              <span class="panel-kicker" id="moon-detail-date">Date sélectionnée</span>
+              <h3 id="moon-detail-phase">Calcul du cycle…</h3>
+              <p><strong id="moon-detail-illumination">—</strong> illuminée · <span id="moon-detail-impact">—</span></p>
+              <div class="moon-detail-stats">
+                <span>Lever <strong id="moon-detail-rise">—</strong></span>
+                <span>Coucher <strong id="moon-detail-set">—</strong></span>
+              </div>
+            </div>
+            <div class="moon-quiet-window">
+              <span>Heures où elle gêne le moins</span>
+              <strong id="moon-quiet-time">—</strong>
+              <p id="moon-quiet-detail">Recherche de la période la plus sombre…</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="section section--milky-way" id="milky-way" aria-labelledby="milky-way-title">
+        <div class="section-heading reveal">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-dot"></span> Planificateur du centre galactique</p>
+            <h2 id="milky-way-title">Trouvez la Voie lactée,<br /><em>nuit après nuit.</em></h2>
+          </div>
+          <div class="milky-heading-actions">
+            <p class="section-intro">Visibilité géométrique, nuit astronomique et Lune sont calculées localement. La météo n’est ajoutée que lorsqu’une vraie prévision existe.</p>
+            <button class="button button--ghost" id="open-ar-button" type="button" aria-haspopup="dialog" aria-controls="ar-dialog"><span class="beta-badge">Bêta</span> Mode caméra</button>
+          </div>
+        </div>
+
+        <div class="milky-summary-grid">
+          <article class="panel milky-score-card reveal">
+            <div class="card-heading">
+              <div><span class="panel-kicker">Nuit sélectionnée</span><h3 id="mw-state">Analyse du ciel…</h3></div>
+              <span class="mw-weather-badge" id="mw-weather-badge">Astronomie seule</span>
+            </div>
+            <div class="milky-score-main">
+              <div class="mw-score-ring" id="mw-score-ring" style="--mw-score:0"><strong id="mw-score">—</strong><span>/100</span></div>
+              <div>
+                <span>Meilleur créneau</span>
+                <strong id="mw-best-window">—</strong>
+                <p id="mw-reason">Calcul de la hauteur du centre galactique…</p>
+              </div>
+            </div>
+            <div class="mw-metrics">
+              <span>Potentiel astro <strong id="mw-astro-potential">—</strong></span>
+              <span>Hauteur max. <strong id="mw-max-altitude">—</strong></span>
+              <span>Direction du créneau <strong id="mw-azimuth">—</strong></span>
+              <span>Gêne lunaire <strong id="mw-moon-impact">—</strong></span>
+            </div>
+          </article>
+
+          <article class="panel milky-timeline-card reveal reveal--delay">
+            <div class="card-heading">
+              <div><span class="panel-kicker">Trajectoire nocturne</span><h3>Centre galactique au-dessus de l’horizon</h3></div>
+              <span class="count-badge" id="mw-night-date">Cette nuit</span>
+            </div>
+            <div class="mw-timeline" id="mw-timeline" role="img" aria-label="Potentiel de visibilité de la Voie lactée au fil de la nuit"></div>
+            <div class="mw-timeline-legend"><span><i></i> Potentiel astronomique</span><span><i></i> Météo disponible</span></div>
+          </article>
+        </div>
+
+        <article class="panel milky-calendar-panel reveal">
+          <div class="milky-calendar-toolbar">
+            <div><span class="panel-kicker">Calendrier mensuel</span><h3 id="mw-month-label">—</h3></div>
+            <div class="calendar-controls">
+              <button class="icon-button" id="mw-prev-month" type="button" aria-label="Mois précédent">←</button>
+              <button class="button button--small button--ghost" id="mw-current-month" type="button">Mois sélectionné</button>
+              <button class="icon-button" id="mw-next-month" type="button" aria-label="Mois suivant">→</button>
+            </div>
+          </div>
+          <div class="calendar-weekdays" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+          <div class="mw-calendar" id="mw-calendar" aria-live="polite"><p>Construction du calendrier astronomique…</p></div>
+          <p class="calendar-night-detail" id="mw-calendar-detail">Sélectionnez une nuit pour afficher son potentiel.</p>
+          <div class="annual-potential">
+            <div><span class="panel-kicker">Potentiel annuel</span><h3 id="mw-year-label">—</h3></div>
+            <div class="annual-months" id="mw-annual-months" aria-label="Potentiel de la Voie lactée selon les mois"></div>
+          </div>
+        </article>
+      </section>
+
+      <span class="section-anchor" id="explore" aria-hidden="true"></span>
+
+      <section class="method-section" aria-labelledby="method-title">
+        <div class="method-copy">
+          <p class="eyebrow"><span class="eyebrow-dot"></span> Une estimation honnête</p>
+          <h2 id="method-title">Les bonnes données,<br /><em>sans fausse précision.</em></h2>
+        </div>
+        <div class="method-grid">
+          <article><span>01</span><h3>Éphémérides</h3><p>Positions, levers et couchers calculés dans le navigateur avec Astronomy Engine.</p></article>
+          <article><span>02</span><h3>Conditions naturelles</h3><p>Nuages, visibilité, pluie, Soleil et Lune composent un indicateur lisible sur 100.</p></article>
+          <article><span>03</span><h3>Pollution lumineuse</h3><p>Aucune valeur Bortle inventée. La future couche VIIRS est préparée, mais désactivée tant qu’elle n’est pas fiable.</p></article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><span></span></span><span>LOOK UP</span></a>
+      <p>Le ciel, calculé localement. Aucun compte, aucun suivi, caches temporaires seulement.</p>
+      <div><a href="https://github.com/cosinekitty/astronomy" rel="noopener">Astronomy Engine</a><a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a><a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a></div>
+    </footer>
+
+    <dialog class="moment-dialog" id="moment-dialog" aria-labelledby="moment-dialog-title">
+      <div class="moment-dialog-shell">
+        <button class="dialog-close" id="moment-dialog-close" aria-label="Fermer" type="button">×</button>
+        <div class="moment-dialog-heading">
+          <p class="eyebrow"><span class="eyebrow-dot"></span> Moment global</p>
+          <h2 id="moment-dialog-title">Quand observer ?</h2>
+          <p>Cette date et cette heure pilotent le ciel, la Lune, les conditions et le repérage AR.</p>
+        </div>
+        <div class="observation-context">
+          <span class="panel-kicker" id="observation-time-title">Lieu d’observation</span>
+          <strong id="observation-context-location">Saint-Denis · La Réunion</strong>
+          <small id="observation-context-moment">Aujourd’hui · heure locale</small>
+          <button class="button button--text" id="observation-change-location" type="button" aria-haspopup="dialog" aria-controls="location-dialog">Changer le lieu</button>
+        </div>
+        <div class="observation-picker">
+          <div class="date-stepper">
+            <button class="date-step-button" id="observation-prev-day" type="button" aria-label="Jour précédent">←</button>
+            <label class="observation-field" for="observation-date">
+              <span>Date</span>
+              <input id="observation-date" type="date" min="1900-01-01" max="2100-12-31" />
+            </label>
+            <button class="date-step-button" id="observation-next-day" type="button" aria-label="Jour suivant">→</button>
+          </div>
+          <label class="observation-field observation-field--time" for="observation-clock-time">
+            <span>Heure locale</span>
+            <input id="observation-clock-time" type="time" step="60" />
+          </label>
+        </div>
+        <div class="observation-shortcuts" aria-label="Raccourcis de date">
+          <button type="button" id="observation-today">Aujourd’hui</button>
+          <button type="button" id="observation-tomorrow">Demain</button>
+          <button type="button" id="observation-new-moon">Nouvelle Lune</button>
+          <button type="button" id="observation-full-moon">Pleine Lune</button>
+        </div>
+        <div class="time-travel-panel" id="time-travel-panel" hidden>
+          <span><i></i> Voyage temporel</span>
+          <strong id="time-travel-summary">—</strong>
+          <button class="button button--small button--primary" id="back-to-now" type="button">Retour au présent</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog class="position-dialog map-workspace" id="location-dialog" aria-labelledby="position-dialog-title">
+      <div class="map-workspace-shell">
+        <header class="map-workspace-header">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-dot"></span> Navigation principale</p>
+            <h2 id="position-dialog-title">Choisir son horizon</h2>
+          </div>
+          <div class="map-workspace-current">
+            <span>Lieu actif</span><strong id="map-workspace-location">Saint-Denis · La Réunion</strong>
+          </div>
+          <button class="dialog-close" id="location-dialog-close" aria-label="Fermer la carte" type="button">×</button>
+        </header>
+
+        <div class="map-workspace-grid">
+          <aside class="map-place-panel" aria-labelledby="location-search-title">
+            <div>
+              <span class="panel-kicker">Rechercher ou me localiser</span>
+              <p>Un seul lieu recalcule immédiatement le ciel, la météo, la Lune et l’AR.</p>
+            </div>
+            <div class="location-choice-grid">
+              <button class="location-choice" id="dialog-locate-button" type="button"><span aria-hidden="true">◎</span><strong>Ma position</strong><small>Avec votre accord</small></button>
+              <button class="location-choice" id="dialog-map-button" type="button"><span aria-hidden="true">⌖</span><strong>Pointer la carte</strong><small>Choisir exactement</small></button>
+            </div>
+            <section class="location-search-block" aria-labelledby="location-search-title">
+              <h3 id="location-search-title">Rechercher une ville</h3>
+              <form class="location-search-form" id="location-search-form">
+                <label class="sr-only" for="location-search-input">Ville, région ou lieu</label>
+                <input id="location-search-input" type="search" minlength="2" maxlength="100" autocomplete="off" placeholder="Cilaos, Tromsø, Tokyo…" required />
+                <button class="button button--primary" id="location-search-button" type="submit">Rechercher</button>
+              </form>
+              <p class="location-search-status" id="location-search-status" aria-live="polite">Saisissez une ville ou une région.</p>
+              <div class="location-results" id="location-results"></div>
+            </section>
+            <details class="advanced-location">
+              <summary>Coordonnées avancées</summary>
+              <form id="manual-position-form">
+                <div class="coordinate-grid">
+                  <label>Latitude<input id="manual-latitude" name="latitude" type="number" min="-90" max="90" step="0.0001" inputmode="decimal" placeholder="−20.8789" required /></label>
+                  <label>Longitude<input id="manual-longitude" name="longitude" type="number" min="-180" max="180" step="0.0001" inputmode="decimal" placeholder="55.4481" required /></label>
+                </div>
+                <label>Nom du lieu <span>(facultatif)</span><input id="manual-place-name" name="place" type="text" maxlength="60" placeholder="Mon spot d’observation" /></label>
+                <button class="button button--small button--ghost" type="submit">Utiliser ces coordonnées</button>
+              </form>
+            </details>
+            <small class="dialog-attribution">Recherche et noms de lieux © OpenStreetMap contributors.</small>
+          </aside>
+
+          <article class="map-card">
+            <div class="map-toolbar">
+              <div><span class="panel-kicker">Carte interactive</span><h3 id="map-location-label">Autour de Saint-Denis</h3></div>
+              <button class="button button--small button--primary" id="map-pick-button" type="button">Choisir un point</button>
+            </div>
+            <div class="map-selection-banner" id="map-selection-banner" hidden>
+              <span id="map-selection-status" aria-live="polite">Touchez ou cliquez un point sur la carte pour observer depuis cet endroit.</span>
+              <div><button id="map-center-button" type="button">Utiliser le centre</button><button id="map-pick-cancel" type="button">Annuler</button></div>
+            </div>
+            <div id="map" class="map" tabindex="0" aria-label="Carte interactive des lieux d’observation"></div>
+            <div class="map-fallback" id="map-fallback" hidden>
+              <strong>La carte n’a pas pu être chargée.</strong>
+              <span>La recherche, la géolocalisation et les coordonnées restent disponibles.</span>
+            </div>
+            <div class="map-legend">
+              <span><i class="spot-dot spot-dot--position"></i> Position</span>
+              <span><i class="spot-dot spot-dot--viewpoint"></i> Point de vue</span>
+              <span><i class="spot-dot spot-dot--peak"></i> Sommet</span>
+              <span><i class="spot-dot spot-dot--observatory"></i> Observatoire</span>
+              <button id="share-location-button" type="button">Partager ce ciel</button>
+            </div>
+            <p class="map-action-status" id="map-action-status" role="status" aria-live="polite"></p>
+          </article>
+
+          <aside class="spots-panel">
+            <div class="card-heading">
+              <div><span class="panel-kicker">À proximité</span><h3>Spots d’observation</h3></div>
+              <span class="count-badge" id="spots-count">0 lieu</span>
+            </div>
+            <div class="radius-control">
+              <label for="spot-radius">Rayon</label>
+              <select id="spot-radius">
+                <option value="5">5 km</option><option value="10">10 km</option><option value="25" selected>25 km</option><option value="50">50 km</option>
+              </select>
+              <button class="button button--small button--ghost" id="search-spots-button" type="button">Chercher</button>
+            </div>
+            <p class="spots-explainer">Type de lieu, altitude disponible et conditions de la zone — sans fausse mesure de pollution lumineuse.</p>
+            <div class="spot-list" id="spot-list">
+              <div class="spot-empty"><span class="radar-icon" aria-hidden="true"><i></i></span><strong>Prêt à explorer</strong><p>Choisissez un lieu, puis recherchez les points de vue alentour.</p></div>
+            </div>
+            <p class="data-status" id="spots-status">Données OpenStreetMap via Overpass.</p>
+          </aside>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog class="ar-dialog" id="ar-dialog" aria-labelledby="ar-title">
+      <div class="ar-stage">
+        <video id="ar-video" autoplay muted playsinline></video>
+        <canvas id="ar-overlay" aria-hidden="true"></canvas>
+        <div class="ar-shade" aria-hidden="true"></div>
+        <div class="ar-header">
+          <div><span class="beta-badge">Bêta</span><h2 id="ar-title">Repérage caméra</h2></div>
+          <form method="dialog"><button class="ar-close" aria-label="Fermer" value="close">×</button></form>
+        </div>
+        <div class="ar-consent">
+          <p id="ar-status" data-state="info">La caméra et l’orientation restent désactivées jusqu’à votre accord.</p>
+          <button class="button button--primary" id="ar-start-button" type="button">Autoriser caméra et orientation</button>
+        </div>
+        <div class="ar-time-travel">
+          <label for="ar-time-input">Voyage dans le temps</label>
+          <span class="ar-time-travel-badge" id="ar-time-travel-badge" hidden>Voyage temporel actif</span>
+          <input id="ar-time-input" type="datetime-local" />
+          <button class="button button--small button--ghost" id="ar-now-button" type="button">Retour au présent</button>
+        </div>
+      </div>
+    </dialog>
+
+    <nav class="mobile-command-bar" aria-label="Navigation rapide">
+      <a href="#sky" id="mobile-sky-button"><span aria-hidden="true">✦</span><strong>Ciel</strong></a>
+      <button type="button" id="mobile-map-button" aria-haspopup="dialog" aria-controls="location-dialog"><span aria-hidden="true">⌖</span><strong>Carte</strong></button>
+      <button type="button" id="mobile-ar-button" aria-haspopup="dialog" aria-controls="ar-dialog"><span aria-hidden="true">◉</span><strong>AR</strong></button>
+    </nav>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <noscript><p class="noscript">Look Up a besoin de JavaScript pour calculer le ciel dans votre navigateur.</p></noscript>
+
+    <script src="./vendor/astronomy.browser.min.js"></script>
+    <script src="https://unpkg.com/maplibre-gl@5.12.0/dist/maplibre-gl.js"></script>
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>

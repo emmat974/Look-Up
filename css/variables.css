@@ -1,0 +1,32 @@
+:root {
+  color-scheme: dark;
+  --ink: #f4f2ec;
+  --ink-muted: #a8a9b3;
+  --ink-soft: #858995;
+  --void: #05070d;
+  --void-2: #080b13;
+  --panel: rgba(15, 18, 28, .74);
+  --panel-solid: #0e111b;
+  --panel-light: rgba(255, 255, 255, .045);
+  --line: rgba(255, 255, 255, .1);
+  --line-strong: rgba(255, 255, 255, .18);
+  --accent: #a9c1ff;
+  --accent-bright: #dce6ff;
+  --accent-deep: #667dce;
+  --cyan: #83e4dd;
+  --gold: #dfc695;
+  --warning: #e3b277;
+  --danger: #e18181;
+  --success: #8bd4b3;
+  --display: "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+  --body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --serif: Iowan Old Style, "Times New Roman", serif;
+  --radius-xs: 8px;
+  --radius-sm: 14px;
+  --radius: 22px;
+  --radius-lg: 34px;
+  --shadow: 0 30px 90px rgba(0, 0, 0, .35);
+  --page-pad: clamp(20px, 4vw, 72px);
+  --content: 1440px;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+}

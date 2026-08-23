@@ -1,0 +1,209 @@
+@media (max-width: 1420px) {
+  .site-header { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .desktop-nav { display: none; }
+}
+
+@media (max-width: 1180px) {
+  .hero { grid-template-columns: 1fr 1fr; }
+  .hero-orbit { width: 53vw; }
+  .sky-grid, .explore-grid { grid-template-columns: 1fr; }
+  .milky-summary-grid { grid-template-columns: 1fr; }
+  .conditions-column { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+  .score-card, .moon-card { min-height: 265px; }
+  .spots-panel { max-height: none; }
+  .spot-list { grid-template-columns: repeat(2, 1fr); max-height: none; }
+  .spot-empty { grid-column: 1 / -1; min-height: 230px; }
+  .map { min-height: 500px; }
+  .method-section { grid-template-columns: 1fr; gap: 55px; }
+  .annual-months { grid-template-columns: repeat(6, 1fr); }
+  .observation-strip { grid-template-columns: minmax(210px,.7fr) minmax(420px,1.3fr); }
+  .observation-shortcuts { grid-column: 1 / -1; }
+  .header-time-travel-badge { display: none !important; }
+  .map-workspace-grid { grid-template-columns: minmax(235px, 285px) minmax(420px, 1fr); overflow-y: auto; }
+  .map-workspace .spots-panel { grid-column: 1 / -1; min-height: 360px; }
+  .map-workspace .spot-list { grid-template-columns: repeat(2, 1fr); }
+  .map-workspace .spot-empty { grid-column: 1 / -1; }
+}
+
+@media (max-width: 1040px) and (min-width: 861px) {
+  .header-time-control { display: none; }
+  .header-moment-controls { grid-template-columns: minmax(150px, 1fr); }
+  .header-moment-controls .header-step-button { display: none; }
+  .header-now-button { display: none !important; }
+}
+
+@media (max-width: 860px) {
+  html { scroll-padding-top: calc(70px + env(safe-area-inset-top)); }
+  body { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+  .site-header { min-height: 70px; grid-template-columns: auto minmax(0, 1fr); gap: 9px; padding: max(7px, env(safe-area-inset-top)) 14px 7px; }
+  .site-header.is-condensed { min-height: 62px; }
+  .desktop-nav, .header-time-control, .header-now-button, .header-actions { display: none !important; }
+  .header-command-center { justify-content: stretch; }
+  .location-pill { max-width: none; flex: 1; }
+  .header-moment-controls { grid-template-columns: minmax(120px, 1fr); }
+  .header-moment-controls .header-step-button { display: none; }
+  .moment-pill strong em { display: inline; }
+  .hero { min-height: 940px; grid-template-columns: 1fr; align-content: start; gap: 18px; padding-top: 138px; text-align: center; }
+  .hero-copy { max-width: 660px; justify-self: center; }
+  .hero .eyebrow, .hero-actions, .privacy-note { justify-content: center; }
+  .hero-observation-context { justify-content: center; }
+  .hero h1 { font-size: clamp(54px, 11vw, 86px); }
+  .hero-orbit { width: min(82vw, 560px); }
+  .hero::after { right: 10%; bottom: 4%; width: 80vw; height: 80vw; }
+  .scroll-cue { display: none; }
+  .section { padding-top: 92px; padding-bottom: 92px; }
+  .section-heading { align-items: flex-start; }
+  .section-time { padding-top: 4px; }
+  .section-time strong { font-size: 28px; }
+  .section-heading h2, .method-copy h2 { font-size: clamp(40px, 8vw, 62px); }
+  .tonight-grid { grid-template-columns: 1fr; }
+  .event-strip { grid-template-columns: repeat(2, 1fr); }
+  .method-grid { grid-template-columns: 1fr; }
+  .moon-day-detail { grid-template-columns: 120px 1fr; }
+  .moon-quiet-window { grid-column: 1 / -1; }
+  .method-grid article { display: grid; grid-template-columns: 45px 1fr; gap: 5px 12px; }
+  .method-grid h3 { margin-top: 0; }
+  .method-grid p { grid-column: 2; }
+  .site-footer { grid-template-columns: 1fr; justify-items: center; }
+  .site-footer > div { justify-content: center; }
+  .observation-strip { grid-template-columns: 1fr; }
+  .observation-picker, .observation-shortcuts { grid-column: 1; }
+  .mission-summary { margin-right: auto; margin-left: auto; text-align: left; }
+  .mobile-command-bar { position: fixed; z-index: 75; right: 10px; bottom: max(8px, env(safe-area-inset-bottom)); left: 10px; display: grid; min-height: 60px; grid-template-columns: repeat(3, 1fr); overflow: hidden; border: 1px solid var(--line-strong); border-radius: 18px; background: rgba(8,11,19,.91); box-shadow: 0 18px 55px rgba(0,0,0,.48); backdrop-filter: blur(24px) saturate(135%); }
+  .mobile-command-bar > * { display: grid; min-width: 0; min-height: 58px; place-content: center; justify-items: center; gap: 2px; border-right: 1px solid var(--line); background: transparent; color: var(--ink-muted); }
+  .mobile-command-bar > *:last-child { border-right: 0; }
+  .mobile-command-bar span { color: var(--accent-bright); font-size: 14px; line-height: 1; }
+  .mobile-command-bar strong { font-size: 10px; font-weight: 650; letter-spacing: .04em; }
+  .toast { bottom: calc(82px + env(safe-area-inset-bottom)); }
+  .position-dialog.map-workspace { width: 100vw; height: 100dvh; border: 0; border-radius: 0; }
+  .map-workspace-header { min-height: 72px; grid-template-columns: 1fr auto 44px; padding-top: max(10px, env(safe-area-inset-top)); }
+  .map-workspace-grid { grid-template-columns: 1fr; grid-template-rows: auto auto auto; overflow-y: auto; padding: 7px 7px max(7px, env(safe-area-inset-bottom)); }
+  .map-place-panel { grid-column: 1; grid-row: 2; overflow: visible; }
+  .map-place-panel .location-choice-grid { grid-template-columns: 1fr 1fr; }
+  .map-workspace .map-card { grid-column: 1; grid-row: 1; min-height: calc(100dvh - 94px); }
+  .map-workspace .map { min-height: 0; }
+  .map-workspace .spots-panel { grid-column: 1; grid-row: 3; min-height: 390px; }
+  .map-workspace.is-search-mode .map-place-panel { grid-row: 1; }
+  .map-workspace.is-search-mode .map-card { grid-row: 2; min-height: 62dvh; }
+}
+
+@media (max-width: 680px) {
+  :root { --page-pad: 18px; --radius: 18px; }
+  .site-header { padding-right: 18px; padding-left: 18px; }
+  .brand-wordmark { display: none; }
+  .brand { gap: 0; }
+  .location-pill small { display: none; }
+  .location-pill strong { margin-top: 0; }
+  .hero { min-height: 870px; padding: 120px 18px 50px; }
+  .hero h1 { font-size: clamp(48px, 14vw, 70px); }
+  .hero-lead { margin-top: 25px; font-size: 16px; }
+  .hero-actions { flex-direction: column; gap: 8px; margin-top: 30px; }
+  .hero-actions .button { width: min(100%, 310px); }
+  .hero-observation-context { align-items: center; flex-direction: column; }
+  .mission-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 22px; }
+  .mission-summary > * { min-height: 72px; padding: 11px 12px; }
+  .hero-orbit { width: min(96vw, 490px); margin-top: -5px; }
+  .hero-annotation--top { left: 2%; }
+  .hero-annotation--bottom { right: 2%; }
+  .hero-score-float { top: 22%; right: 1%; min-width: 88px; padding: 13px; }
+  .hero-score-float strong { font-size: 29px; }
+  .section { padding-top: 74px; padding-bottom: 74px; }
+  .section-heading { flex-direction: column; gap: 24px; margin-bottom: 32px; }
+  .section-time { grid-template-columns: auto auto; min-width: 0; justify-items: start; gap: 0 13px; }
+  .section-time span { grid-column: 1 / -1; }
+  .section-time small { align-self: end; padding-bottom: 3px; }
+  .section-intro { font-size: 13px; }
+  .location-notice { align-items: flex-start; flex-direction: column; }
+  .location-notice .button { width: 100%; }
+  .observation-strip-wrap { margin-top: -18px; }
+  .observation-strip { gap: 18px; padding: 18px; }
+  .observation-picker { grid-template-columns: 1fr; }
+  .date-stepper { grid-template-columns: 44px minmax(0,1fr) 44px; }
+  .date-step-button { width: 44px; height: 44px; }
+  .observation-field input { min-height: 44px; }
+  .observation-shortcuts { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; scrollbar-width: thin; }
+  .observation-shortcuts button { min-height: 40px; }
+  .time-travel-panel { align-items: flex-start; flex-direction: column; }
+  .time-travel-panel .button { width: 100%; }
+  .panel-topline, .map-toolbar { align-items: flex-start; flex-direction: column; }
+  .layer-controls { justify-content: flex-start; }
+  .sky-canvas-wrap { aspect-ratio: .94; margin: 0 8px; }
+  .canvas-help { display: none; }
+  .time-controller { grid-template-columns: 40px 1fr 40px; padding: 15px 12px 18px; }
+  .now-button { grid-column: 1 / -1; grid-row: 1; justify-content: center; }
+  .range-wrap { grid-column: 2; grid-row: 2; }
+  #time-prev { grid-column: 1; grid-row: 2; }
+  #time-next { grid-column: 3; grid-row: 2; }
+  .conditions-column { grid-template-columns: 1fr; }
+  .score-card, .moon-card { min-height: 0; }
+  .score-main { grid-template-columns: 104px 1fr; }
+  .score-ring { width: 100px; height: 100px; }
+  .score-ring::before { width: 82px; height: 82px; }
+  .score-ring strong { font-size: 34px; }
+  .moon-card { grid-template-columns: 95px 1fr; }
+  .moon-visual { width: 92px; }
+  .moon-disc, .moon-glow { width: 72px; height: 72px; }
+  .best-window { min-width: 0; }
+  .timeline-header { align-items: flex-start; flex-direction: column; }
+  .night-chart { gap: 3px; overflow: hidden; padding-right: 4px; padding-left: 4px; }
+  .night-bar:nth-child(even) span { display: none; }
+  .event-strip { grid-template-columns: 1fr; }
+  .radius-control { width: 100%; flex-wrap: wrap; }
+  .radius-control label { width: 100%; }
+  .radius-control select { flex: 1; }
+  .map { min-height: 430px; }
+  .map-legend { gap: 10px; }
+  .spot-list { grid-template-columns: 1fr; }
+  .spot-empty { grid-column: 1; }
+  .method-section { padding-top: 80px; padding-bottom: 90px; }
+  .dialog-shell { padding: 32px 20px 22px; }
+  .moment-dialog { width: calc(100% - 16px); max-height: calc(100dvh - 16px); border-radius: 20px; }
+  .moment-dialog-shell { grid-template-columns: 1fr; gap: 16px; padding: 28px 18px max(20px, env(safe-area-inset-bottom)); }
+  .moment-dialog-heading, .moment-dialog .observation-shortcuts, .moment-dialog .time-travel-panel { grid-column: 1; }
+  .moment-dialog .observation-picker { grid-template-columns: 1fr; }
+  .location-choice-grid, .location-search-form { grid-template-columns: 1fr; }
+  .location-search-form .button { width: 100%; }
+  .coordinate-grid { grid-template-columns: 1fr; }
+  .dialog-actions { justify-content: stretch; }
+  .dialog-actions .button { flex: 1; }
+  .moon-milestones { justify-content: flex-start; }
+  .moon-milestones span { flex: 1; min-width: 130px; }
+  .moon-forecast-panel, .milky-score-card, .milky-timeline-card, .milky-calendar-panel { padding: 18px; }
+  .moon-forecast-heading { align-items: flex-start; flex-direction: column; }
+  .moon-cycle-control { grid-template-columns: 1fr; gap: 12px; }
+  .moon-day-detail { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  .moon-detail-stats { justify-content: center; }
+  .moon-quiet-window { width: 100%; }
+  .milky-heading-actions { justify-items: start; }
+  .milky-score-main { grid-template-columns: 96px 1fr; }.mw-score-ring { width: 92px; height: 92px; }
+  .calendar-weekdays, .mw-calendar { gap: 4px; }.mw-calendar-day { min-height: 72px; padding: 7px; }.mw-calendar-day > strong { font-size: 8px; }
+  .annual-potential { grid-template-columns: 1fr; }.annual-months { grid-template-columns: repeat(4, 1fr); }
+  .map-selection-banner { align-items: flex-start; flex-direction: column; }.map-selection-banner div { width: 100%; }.map-selection-banner button { flex: 1; min-height: 44px; }
+  .ar-time-travel { align-items: stretch; flex-direction: column; }.ar-time-travel .button { width: 100%; }
+  .map-workspace-current { display: none; }
+  .map-workspace-header { grid-template-columns: 1fr 44px; }
+  .map-place-panel .location-choice-grid { grid-template-columns: 1fr 1fr; }
+  .map-workspace .map-toolbar { align-items: stretch; }
+  .map-workspace .map-toolbar .button { width: 100%; }
+  .map-workspace .spot-list { grid-template-columns: 1fr; }
+  .map-workspace .spot-empty { grid-column: 1; }
+}
+
+@media (max-width: 390px) {
+  .hero { min-height: 830px; }
+  .hero h1 { font-size: 47px; }
+  .hero-orbit { width: min(105vw, 410px); margin-left: 0; }
+  .hero-annotation--bottom { right: 9%; }
+  .hero-score-float { right: 8%; }
+  .mission-summary { grid-template-columns: 1fr; }
+  .panel-topline { padding-right: 18px; padding-left: 18px; }
+  .score-card, .moon-card, .visible-card, .planet-table-card, .spots-panel { padding: 18px; }
+  .score-main { grid-template-columns: 92px 1fr; gap: 12px; }
+  .score-ring { width: 88px; height: 88px; }
+  .score-ring::before { width: 72px; height: 72px; }
+  .score-ring strong { font-size: 30px; }
+  .moon-card { grid-template-columns: 1fr; text-align: center; }
+  .moon-visual { justify-self: center; }
+  .mini-stats { justify-content: center; }
+  .map-place-panel .location-choice-grid { grid-template-columns: 1fr; }
+}
