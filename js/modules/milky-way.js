@@ -39,18 +39,41 @@ export function galacticCorePosition(date, location) {
   ), date, location, null);
 }
 
-export function galacticPlanePositions(date, location, stepDegrees = 12) {
+export function galacticCoordinatesToHorizontal(date, location, coordinates) {
   const galacticToEquatorial = A.Rotation_GAL_EQJ();
   const equatorialToHorizontal = A.Rotation_EQJ_HOR(date, createObserver(location));
-  const positions = [];
-  for (let longitude = 0; longitude < 360; longitude += stepDegrees) {
-    const radians = longitude * Math.PI / 180;
-    const galactic = new A.Vector(Math.cos(radians), Math.sin(radians), 0, date);
+  return coordinates.map(({ longitude, latitude = 0, ...metadata }) => {
+    const longitudeRadians = longitude * Math.PI / 180;
+    const latitudeRadians = latitude * Math.PI / 180;
+    const cosLatitude = Math.cos(latitudeRadians);
+    const galactic = new A.Vector(
+      cosLatitude * Math.cos(longitudeRadians),
+      cosLatitude * Math.sin(longitudeRadians),
+      Math.sin(latitudeRadians),
+      date,
+    );
     const equatorial = A.RotateVector(galacticToEquatorial, galactic);
     const horizontal = A.HorizonFromVector(A.RotateVector(equatorialToHorizontal, equatorial), null);
-    positions.push({ galacticLongitude: longitude, altitude: horizontal.lat, azimuth: horizontal.lon });
+    return {
+      ...metadata,
+      galacticLongitude: normalizeLongitude(longitude),
+      galacticLatitude: latitude,
+      altitude: horizontal.lat,
+      azimuth: horizontal.lon,
+    };
+  });
+}
+
+function normalizeLongitude(value) {
+  return ((value % 360) + 360) % 360;
+}
+
+export function galacticPlanePositions(date, location, stepDegrees = 12) {
+  const coordinates = [];
+  for (let longitude = 0; longitude < 360; longitude += stepDegrees) {
+    coordinates.push({ longitude });
   }
-  return positions;
+  return galacticCoordinatesToHorizontal(date, location, coordinates);
 }
 
 function moonInterference(moon) {
@@ -84,34 +107,47 @@ function nightBoundsForDateKey(dateKey, timeZone, utcOffsetSeconds) {
 function sampleWindow(location, start, end, weather, stepMinutes) {
   const samples = [];
   for (let time = start.getTime(); time <= end.getTime(); time += stepMinutes * MINUTE_MS) {
-    const date = new Date(time);
-    const core = galacticCorePosition(date, location);
-    const sun = calculateBodyPosition("Sun", date, location, false);
-    const moon = calculateBodyPosition("Moon", date, location, false);
-    const conditions = weatherAt(weather, date);
-    const darkness = clamp((-sun.geometricAltitude - 12) / 6, 0, 1);
-    const altitudeFactor = clamp((core.altitude - 5) / 35, 0, 1);
-    const lunarInterference = moonInterference(moon);
-    const astronomicalPotential = Math.round(100 * altitudeFactor * darkness * (1 - .72 * lunarInterference));
-    const cloudFactor = conditions ? clamp(1 - (conditions.cloudCover || 0) / 100, 0, 1) : null;
-    const precipitationFactor = conditions ? clamp(1 - (conditions.precipitation || 0) / 1.2, 0, 1) : null;
-    const observingScore = conditions
-      ? Math.round(astronomicalPotential * (.3 + .7 * cloudFactor) * (.55 + .45 * precipitationFactor))
-      : astronomicalPotential;
-    samples.push({
-      date,
-      altitude: core.altitude,
-      azimuth: core.azimuth,
-      sunAltitude: sun.geometricAltitude,
-      moonAltitude: moon.altitude,
-      moonIllumination: moon.illumination,
-      lunarInterference,
-      astronomicalPotential,
-      observingScore,
-      weather: conditions,
-    });
+    samples.push(milkyWayVisibilityAt(location, new Date(time), weather));
   }
   return samples;
+}
+
+export function milkyWayVisibilityAt(location, date, weather = null) {
+  const core = galacticCorePosition(date, location);
+  const sun = calculateBodyPosition("Sun", date, location, false);
+  const moon = calculateBodyPosition("Moon", date, location, false);
+  const conditions = weatherAt(weather, date);
+  const darkness = clamp((-sun.geometricAltitude - 12) / 6, 0, 1);
+  const altitudeFactor = clamp((core.altitude - 5) / 35, 0, 1);
+  const lunarInterference = moonInterference(moon);
+  const astronomicalPotential = Math.round(100 * altitudeFactor * darkness * (1 - .72 * lunarInterference));
+  const cloudFactor = conditions ? clamp(1 - (conditions.cloudCover || 0) / 100, 0, 1) : null;
+  const precipitationFactor = conditions ? clamp(1 - (conditions.precipitation || 0) / 1.2, 0, 1) : null;
+  const observingScore = conditions
+    ? Math.round(astronomicalPotential * (.3 + .7 * cloudFactor) * (.55 + .45 * precipitationFactor))
+    : astronomicalPotential;
+  const hasDarkness = sun.geometricAltitude <= -12;
+  let reason = "Potentiel astronomique simulé, sans météo disponible.";
+  if (!hasDarkness) reason = "Le Soleil est trop haut pour une observation réelle.";
+  else if (core.altitude <= 5) reason = "Le centre galactique est sous l’horizon utile.";
+  else if (lunarInterference >= .55) reason = "La lumière de la Lune réduit fortement le contraste.";
+  else if (conditions?.cloudCover >= 65) reason = "La couverture nuageuse masque probablement la Voie lactée.";
+  else if (conditions) reason = "Estimation croisant hauteur, obscurité, Lune et météo disponible.";
+  return {
+    date,
+    altitude: core.altitude,
+    azimuth: core.azimuth,
+    sunAltitude: sun.geometricAltitude,
+    moonAltitude: moon.altitude,
+    moonIllumination: moon.illumination,
+    lunarInterference,
+    astronomicalPotential,
+    observingScore,
+    weather: conditions,
+    weatherAvailable: Boolean(conditions),
+    state: scoreLabel(observingScore, hasDarkness, core.altitude),
+    reason,
+  };
 }
 
 function bestContiguousWindow(samples) {

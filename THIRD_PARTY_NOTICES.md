@@ -4,6 +4,10 @@
 
 `vendor/astronomy.browser.min.js` is distributed by the [Astronomy Engine project](https://github.com/cosinekitty/astronomy), Copyright © 2019–2025 Don Cross, under the MIT License. The complete upstream license is included in `vendor/ASTRONOMY-ENGINE-LICENSE.txt`.
 
+## Three.js r185
+
+`vendor/three.module.min.js` and `vendor/three.core.min.js` are distributed by the [Three.js project](https://github.com/mrdoob/three.js/releases/tag/r185), Copyright © 2010–2026 Three.js authors, under the MIT License. The complete upstream license is included in `vendor/THREE-LICENSE.txt`. Three.js is loaded locally and only powers the Milky Way AR viewer; it performs no astronomical calculations.
+
 ## HYG Stellar Database 4.1
 
 `data/bright-stars.json` is a filtered, rounded derivative of the [HYG Stellar Database 4.1](https://codeberg.org/astronexus/hyg) by David Nash / Astronexus. It retains only the fields used by Look Up and is shared under the [Creative Commons Attribution-ShareAlike 4.0 International License](https://creativecommons.org/licenses/by-sa/4.0/).

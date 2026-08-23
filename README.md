@@ -35,7 +35,7 @@ Le dossier [`docs/screenshots`](./docs/screenshots/) est prêt à recevoir les c
 - analyse horaire de la nuit sélectionnée et meilleur créneau ;
 - planificateur du centre galactique avec créneau nocturne, calendrier mensuel et potentiel annuel ;
 - potentiel astronomique toujours séparé d’une météo limitée à sa vraie période de prévision ;
-- mode caméra mobile expérimental, activé uniquement après accord explicite pour la caméra et l’orientation ;
+- mode Milky Way AR mobile en Three.js : caméra réelle, sphère céleste fixe, quaternion stabilisé, calibration nord, guides hors champ, Time Travel, vision nocturne et fallback Canvas ;
 - sélection des objets intéressants à observer ;
 - carte MapLibre/OpenFreeMap ;
 - recherche Overpass de points de vue, sommets, observatoires et planétariums ;
@@ -56,12 +56,20 @@ Ouvrir directement `index.html` avec le protocole `file://` n’est pas recomman
 
 ### Vérification astronomique
 
-Deux tests sans dépendance contrôlent les invariants lunaires, les dates bissextiles, les changements d’heure de Paris et Sydney, les cas polaires, la météo hors couverture, le centre galactique et le calendrier mensuel pour La Réunion, Paris, Tromsø, Tokyo et Sydney :
+Une suite sans dépendance contrôle les invariants lunaires, les dates bissextiles, les changements d’heure, les cas polaires, la météo hors couverture, le centre galactique, le calendrier mensuel, le cycle de permissions AR, les quaternions, la stabilisation, la sphère céleste et les guides hors champ :
 
 ```bash
 node tests/global-time-smoke.mjs
 node tests/astronomy-world-smoke.mjs
+node tests/planning-summary-smoke.mjs
+node tests/interface-architecture-smoke.mjs
+node tests/ar-lifecycle-smoke.mjs
+node tests/ar-orientation-smoke.mjs
+node tests/ar-celestial-model-smoke.mjs
+node tests/ar-offscreen-smoke.mjs
 ```
+
+La validation des conventions de cap propres aux appareils reste une étape physique. Le protocole iOS/Android est détaillé dans [`docs/ar-phone-test-checklist.md`](./docs/ar-phone-test-checklist.md).
 
 ## Déploiement GitHub Pages
 
@@ -86,6 +94,8 @@ Le bundle navigateur d’**Astronomy Engine 2.1.19** expose `window.Astronomy`. 
 Les étoiles sont un sous-ensemble local de HYG 4.1. Leurs vecteurs J2000 sont transformés vers l’horizon avec la matrice `Rotation_EQJ_HOR`, puis projetés de façon stéréographique sur le Canvas.
 
 Le planificateur de Voie lactée utilise la position J2000 du centre galactique (ascension droite proche de 17 h 45 min 40 s, déclinaison proche de −29°). Le vecteur EQJ est transformé vers l’horizon local avec `Rotation_EQJ_HOR` : l’altitude, l’azimut, la nuit astronomique et l’interférence lunaire sont donc recalculés pour chaque lieu et chaque instant. Cette estimation concerne le **centre galactique** ; elle ne garantit pas la visibilité réelle, qui dépend aussi du relief, de la transparence et de la pollution lumineuse.
+
+Le viewer AR conserve ces calculs dans Astronomy Engine. Three.js r185 ne calcule aucune éphéméride : il place les coordonnées horizontales sur une sphère fixe (`+X` est, `+Y` zénith, `−Z` nord), tandis que l’attitude du téléphone pilote uniquement le quaternion de la caméra. La bande galactique est procédurale et locale : un ruban diffus, un nuage irrégulier et une veine sombre suivent le plan galactique réel, sans texture externe. Les positions ne sont reconstruites qu’après un changement de lieu, d’instant ou de disponibilité des catalogues locaux ; la boucle d’animation filtre principalement l’orientation. Tant qu’une source relative ou le viewer tactile n’a pas été calibré, l’interface affiche « CAP RELATIF » et masque les repères qui prétendraient connaître le nord.
 
 ## Observation Score
 
@@ -114,13 +124,16 @@ Look Up ne fabrique aucune valeur Bortle. Le module [`js/modules/light-pollution
 ├── css/                    # fondations, mise en page, composants, responsive
 ├── js/
 │   ├── app.js              # orchestration et états de l’interface
-│   ├── modules/            # astronomie, Lune, Voie lactée, AR, géocodage, météo, carte…
+│   ├── modules/            # astronomie, Lune, Voie lactée, géocodage, météo, carte…
+│   │   └── ar/             # orientation quaternion, modèle céleste, scène Three et guides
 │   └── utils/              # dates, formats, DOM et mathématiques
 ├── data/
 │   ├── bright-stars.json   # 70 étoiles brillantes dérivées de HYG 4.1
 │   └── constellations.json # 11 tracés utilisant les identifiants Hipparcos
 ├── vendor/
-│   └── astronomy.browser.min.js
+│   ├── astronomy.browser.min.js
+│   ├── three.module.min.js
+│   └── three.core.min.js
 └── .github/workflows/      # déploiement statique GitHub Pages
 ```
 
@@ -141,6 +154,7 @@ La partie astronomique ne dépend ni de la météo, ni de la carte, ni d’Overp
 ## Data sources & credits
 
 - [Astronomy Engine](https://github.com/cosinekitty/astronomy) par Don Cross — éphémérides, licence MIT ;
+- [Three.js r185](https://github.com/mrdoob/three.js/releases/tag/r185) — représentation 3D locale du viewer AR, licence MIT ;
 - [Open-Meteo Forecast API](https://open-meteo.com/en/docs) — météo horaire, licence et conditions Open-Meteo ;
 - [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/) — rendu cartographique, licence BSD-3-Clause ;
 - [OpenFreeMap](https://openfreemap.org/) — styles et tuiles sans clé ;
@@ -160,7 +174,9 @@ Les mentions détaillées figurent dans [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY
 - les 70 étoiles privilégient la lisibilité plutôt que l’exhaustivité du ciel à magnitude 6 ;
 - le potentiel d’un spot ne mesure pas sa pollution lumineuse ;
 - près des pôles, certains levers ou couchers n’existent pas dans la fenêtre recherchée et sont affichés comme indisponibles ;
-- le mode caméra est une aide Bêta : l’orientation absolue, la boussole et le champ de vision varient selon l’appareil ; sans cap fiable, aucune superposition arbitraire n’est affichée.
+- le mode caméra est une aide Bêta : l’orientation absolue, la boussole et le champ de vision varient selon l’appareil ; le fallback relatif/tactile ne prétend pas connaître le nord avant calibration ;
+- les boussoles mobiles indiquent souvent le nord magnétique alors que les azimuts astronomiques visent le nord vrai : la calibration manuelle reste nécessaire pour un alignement précis ;
+- les tests automatisés valident les mathématiques et le cycle de vie, mais la matrice physique Safari iOS / Chrome Android doit encore être cochée sur de vrais téléphones.
 
 ## Licence
 

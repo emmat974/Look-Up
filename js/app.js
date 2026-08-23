@@ -30,6 +30,7 @@ import {
   buildAnnualMilkyWayPotential,
   buildMilkyWayCalendar,
   buildTonightMilkyWayPlan,
+  milkyWayVisibilityAt,
   milkyWayStateReason,
 } from "./modules/milky-way.js";
 import { createMilkyWayARController } from "./modules/milky-way-ar.js";
@@ -104,6 +105,7 @@ const state = {
   moonForecast: null,
   moonDayIndex: 0,
   milkyPlan: null,
+  milkyReality: null,
   milkyMonth: null,
   milkyCalendar: [],
   renderer: null,
@@ -837,6 +839,7 @@ function renderMoonForecast() {
 
 function renderMilkyTonight() {
   try {
+    state.milkyReality = milkyWayVisibilityAt(state.selectedLocation, state.selectedMoment.instant, state.weather);
     const plan = buildTonightMilkyWayPlan(state.selectedLocation, state.selectedMoment.instant, {
       weather: state.weather,
       utcOffsetSeconds: state.utcOffsetSeconds,
@@ -867,10 +870,13 @@ function renderMilkyTonight() {
     $("#mw-timeline").style.setProperty("--mw-points", String(points.length));
     $("#mw-timeline").innerHTML = points.length ? points.map((sample, index) => `<div class="mw-time-bar ${sample.weather ? "has-weather" : ""}" style="--mw-value:${Math.max(3, sample.weather ? sample.observingScore : sample.astronomicalPotential)}" title="${formatTime(sample.date, state.timezone)} · potentiel ${sample.astronomicalPotential}/100${sample.weather ? ` · météo ${sample.observingScore}/100` : ""}">${index % 4 === 0 ? `<span>${formatTime(sample.date, state.timezone)}</span>` : ""}</div>`).join("") : '<div class="mw-timeline-empty">Aucune trajectoire nocturne disponible.</div>';
   } catch (error) {
+    state.milkyReality = null;
+    state.milkyPlan = null;
     setText("#mw-state", "Indisponible");
     setText("#mw-reason", error.message);
     $("#mw-timeline").innerHTML = '<div class="mw-timeline-empty">Le planificateur ne peut pas calculer cette nuit.</div>';
   }
+  state.arController?.sync(state.selectedMoment);
 }
 
 function locationCalendarParts() {
@@ -1355,6 +1361,12 @@ async function initialize() {
     dialog: $("#ar-dialog"),
     getLocation: () => state.selectedLocation,
     getSelectedMoment: () => state.selectedMoment,
+    getStars: () => state.stars,
+    getConstellations: () => state.constellations,
+    getPlanets: () => state.snapshot?.positions || [],
+    getMilkyWayPlan: () => state.milkyPlan,
+    getMilkyWayReality: () => state.milkyReality,
+    getTimeZone: () => state.timezone,
     onMomentChange: (moment) => setSelectedMoment(moment),
     onBackToNow: () => backToNow(),
     onError: () => undefined,

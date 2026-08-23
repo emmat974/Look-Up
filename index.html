@@ -474,7 +474,7 @@
     <footer class="site-footer">
       <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><span></span></span><span>LOOK UP</span></a>
       <p>Le ciel, calculé localement. Aucun compte, aucun suivi, caches temporaires seulement.</p>
-      <div><a href="https://github.com/cosinekitty/astronomy" rel="noopener">Astronomy Engine</a><a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a><a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a></div>
+      <div><a href="https://github.com/cosinekitty/astronomy" rel="noopener">Astronomy Engine</a><a href="https://threejs.org/" rel="noopener">Three.js</a><a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a><a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a></div>
     </footer>
 
     <dialog class="moment-dialog" id="moment-dialog" aria-labelledby="moment-dialog-title">
@@ -615,19 +615,73 @@
     <dialog class="ar-dialog" id="ar-dialog" aria-labelledby="ar-title">
       <div class="ar-stage">
         <video id="ar-video" autoplay muted playsinline></video>
-        <canvas id="ar-overlay" aria-hidden="true"></canvas>
+        <canvas id="ar-three-canvas" aria-label="Sphère céleste 3D en réalité augmentée" hidden></canvas>
+        <canvas id="ar-overlay" aria-label="Repérage céleste Canvas de secours" hidden></canvas>
         <div class="ar-shade" aria-hidden="true"></div>
         <div class="ar-header">
-          <div><span class="beta-badge">Bêta</span><h2 id="ar-title">Repérage caméra</h2></div>
-          <form method="dialog"><button class="ar-close" aria-label="Fermer" value="close">×</button></form>
+          <div class="ar-heading">
+            <span class="beta-badge">Bêta</span>
+            <span><h2 id="ar-title">Milky Way AR</h2><small id="ar-context-label">Lieu et instant sélectionnés</small></span>
+          </div>
+          <output class="ar-direction" id="ar-direction" data-heading-known="false" aria-label="Direction visée" title="Définissez le nord pour obtenir un cap cardinal">CAP RELATIF</output>
+          <div class="ar-header-actions">
+            <span class="ar-render-badge" id="ar-render-badge" data-mode="idle">EN ATTENTE</span>
+            <button class="ar-round-button" id="ar-controls-toggle" type="button" aria-label="Réglages AR" aria-controls="ar-controls" aria-expanded="false">•••</button>
+            <form method="dialog"><button class="ar-close" aria-label="Quitter le mode AR" value="close">×</button></form>
+          </div>
         </div>
+
+        <div class="ar-reticle" aria-hidden="true"><i></i><span></span></div>
+        <output class="ar-target-label" id="ar-target-label" hidden></output>
+        <output class="ar-offscreen-indicator" id="ar-core-indicator" hidden></output>
+        <output class="ar-offscreen-indicator ar-offscreen-indicator--milky" id="ar-milky-indicator" hidden></output>
+
+        <aside class="ar-core-card" aria-label="Position du centre galactique">
+          <div><span>GALACTIC CORE</span><strong id="ar-core-state">—</strong></div>
+          <dl>
+            <div><dt>Alt</dt><dd id="ar-core-altitude">—</dd></div>
+            <div><dt>Az</dt><dd id="ar-core-azimuth">—</dd></div>
+            <div><dt>Meilleur</dt><dd id="ar-core-best">—</dd></div>
+          </dl>
+        </aside>
+
+        <div class="ar-visibility-note">
+          <strong id="ar-visibility-state">Visibilité réelle estimée · état inconnu</strong>
+          <span id="ar-visibility-detail">La surimpression indique une direction, pas la luminosité visible à l’œil nu.</span>
+        </div>
+
         <div class="ar-consent">
           <p id="ar-status" data-state="info">La caméra et l’orientation restent désactivées jusqu’à votre accord.</p>
           <button class="button button--primary" id="ar-start-button" type="button">Autoriser caméra et orientation</button>
         </div>
+
+        <section class="ar-calibration-panel" id="ar-calibration-panel" role="dialog" aria-modal="true" aria-labelledby="ar-calibration-title" hidden>
+          <span class="eyebrow">Calibration de session</span>
+          <h3 id="ar-calibration-title">Pointez le téléphone vers le nord réel</h3>
+          <p>Restez près de l’horizon, puis définissez le nord. Vous pourrez recommencer à tout moment.</p>
+          <div><button class="button button--primary" id="ar-set-north-button" type="button">Définir le nord</button><button class="button button--ghost" id="ar-calibration-cancel" type="button">Annuler</button></div>
+        </section>
+
+        <aside class="ar-controls" id="ar-controls" aria-label="Réglages du mode AR" hidden>
+          <div class="ar-controls-heading"><div><span class="eyebrow">Affichage</span><h3>Calques AR</h3></div><small>La simulation n’altère aucun score.</small></div>
+          <div class="ar-layer-switches">
+            <label><input id="ar-layer-milky-way" type="checkbox" checked><span>Voie lactée</span></label>
+            <label><input id="ar-layer-stars" type="checkbox" checked><span>Étoiles</span></label>
+            <label><input id="ar-layer-constellations" type="checkbox"><span>Constellations</span></label>
+            <label><input id="ar-layer-horizon" type="checkbox" checked><span>Horizon</span></label>
+            <label><input id="ar-layer-labels" type="checkbox" checked><span>Noms</span></label>
+          </div>
+          <label class="ar-range-control" for="ar-milky-intensity"><span>Visibilité graphique de la Voie lactée</span><input id="ar-milky-intensity" type="range" min="0" max="100" value="72" style="--range-progress:72%"></label>
+          <label class="ar-range-control" for="ar-fov-range"><span>Champ de vision</span><input id="ar-fov-range" type="range" min="42" max="86" value="66" style="--range-progress:54.5%"></label>
+          <div class="ar-control-actions">
+            <button class="button button--ghost" id="ar-calibrate-button" type="button">Recalibrer</button>
+            <button class="button button--ghost" id="ar-night-vision-button" type="button" aria-pressed="false">Vision nocturne</button>
+            <button class="button button--ghost" id="ar-exit-button" type="button">Quitter l’AR</button>
+          </div>
+        </aside>
+
         <div class="ar-time-travel">
-          <label for="ar-time-input">Voyage dans le temps</label>
-          <span class="ar-time-travel-badge" id="ar-time-travel-badge" hidden>Voyage temporel actif</span>
+          <div><label for="ar-time-input">Ciel à cet instant</label><span class="ar-time-travel-badge" id="ar-time-travel-badge" hidden>TIME TRAVEL</span></div>
           <input id="ar-time-input" type="datetime-local" />
           <button class="button button--small button--ghost" id="ar-now-button" type="button">Retour au présent</button>
         </div>
